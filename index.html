@@ -8,6 +8,8 @@
     <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+    </script>
     <style>
         :root {
             --primary: #2563eb;
@@ -468,6 +470,15 @@
         .btn-icon-only:hover {
             background: #e2e8f0;
         }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            border: 2px solid var(--success);
+        }
+        .btn-success:hover {
+            background: #059669;
+            border-color: #059669;
+        }
 
         /* ========== عرض تفاصيل المتجر ========== */
         .store-detail-header {
@@ -601,61 +612,51 @@
         /* ========== الطباعة ========== */
         @media print {
             body {
-                background: #fff;
-                font-size: 13px;
+                background: #fff !important;
+                font-size: 13px !important;
             }
-            .no-print,
-            .btn,
-            .inline-add-form,
-            .search-wrap,
-            .modal-overlay,
-            #toastContainer,
-            .debt-actions,
-            .arrow-indicator,
-            .limit-bar-wrap,
-            .btn-row,
-            footer,
-            .app-header .date-badge,
-            .store-detail-header .btn,
-            .store-card .arrow-indicator {
+            /* إخفاء كل شيء خارج حاوية الطباعة */
+            body > *:not(#printArea) {
                 display: none !important;
             }
-            .card {
-                box-shadow: none;
-                border: 1px solid #ccc;
-                margin-bottom: 10px;
-                padding: 12px;
-                break-inside: avoid;
-            }
-            .container {
-                max-width: 100%;
-                padding: 0;
-            }
-            .store-card {
-                cursor: default;
-                break-inside: avoid;
-            }
-            .summary-card {
-                border-top: 3px solid #000;
-                background: #fff;
-            }
-            .debt-row {
-                break-inside: avoid;
-            }
-            .print-only {
+            #printArea {
                 display: block !important;
-                text-align: center;
-                margin-bottom: 16px;
+                position: static !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #fff !important;
             }
-            #dashboardView,
-            #storeView {
+            #printArea .card {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+                margin-bottom: 8px !important;
+                padding: 10px !important;
+                break-inside: avoid !important;
+            }
+            #printArea .no-print,
+            #printArea .btn,
+            #printArea .inline-add-form,
+            #printArea .debt-actions,
+            #printArea .store-detail-header .btn,
+            #printArea .search-wrap,
+            #printArea .limit-bar-wrap,
+            #printArea .arrow-indicator {
+                display: none !important;
+            }
+            #printArea .debt-row {
+                break-inside: avoid !important;
+            }
+            #printArea .print-only-banner {
                 display: block !important;
-            }
-            #storeView .card {
-                margin-bottom: 8px;
+                text-align: center !important;
+                margin-bottom: 16px !important;
+                font-weight: 900 !important;
             }
         }
-        .print-only {
+        .print-only-banner {
             display: none;
         }
 
@@ -685,6 +686,9 @@
 
     <!-- المودال (يُملأ ديناميكياً) -->
     <div id="modalOverlay" class="modal-overlay" style="display:none;"></div>
+
+    <!-- منطقة الطباعة المؤقتة -->
+    <div id="printArea" style="display:none;"></div>
 
     <!-- ==================== المحتوى الرئيسي ==================== -->
     <div class="container" id="appRoot">
@@ -748,6 +752,9 @@
                 <button class="btn btn-primary btn-sm" onclick="printStoreInvoice()" title="طباعة الفاتورة">
                     <i class="fas fa-print"></i> طباعة
                 </button>
+                <button class="btn btn-success btn-sm" onclick="saveStoreAsImage()" title="حفظ كصورة">
+                    <i class="fas fa-camera"></i> حفظ صورة
+                </button>
             </div>
             <div class="card">
                 <p style="margin:0;font-weight:700;color:var(--text-light);">
@@ -781,8 +788,8 @@
 
     <script>
         // ==================== البيانات ====================
-        const STORAGE_DEBTS = 'maath_stores_data';
-        const STORAGE_STORES = 'maath_stores_list';
+        const STORAGE_DEBTS = 'maath_stores_data_v2';
+        const STORAGE_STORES = 'maath_stores_list_v2';
         const DEFAULT_LIMIT = 500;
 
         let debts = JSON.parse(localStorage.getItem(STORAGE_DEBTS)) || [];
@@ -899,7 +906,8 @@
             });
 
             // تحديث الملخص
-            grandTotalEl.innerText = grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            grandTotalEl.innerText = grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2,
+                maximumFractionDigits: 2 });
             const ratio = Math.min(grandTotal / debtLimit, 1.2);
             limitBar.style.width = Math.min(ratio * 100, 100) + '%';
 
@@ -1015,10 +1023,8 @@
                 showToast('يوجد متجر بهذا الاسم مسبقاً', 'warning');
                 return;
             }
-            // تحديث stores
             const storeObj = stores.find(s => s.name === currentStore);
             if (storeObj) storeObj.name = newName;
-            // تحديث debts
             debts.forEach(d => { if (d.store === currentStore) d.store = newName; });
             saveAll();
             closeModal();
@@ -1049,7 +1055,8 @@
             storeDebts.sort((a, b) => new Date(b.date) - new Date(a.date));
 
             if (storeDebts.length === 0) {
-                list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-receipt"></i><p>لا توجد معاملات لهذا المتجر بعد</p></div>`;
+                list.innerHTML =
+                    `<div class="empty-state" style="padding:30px;"><i class="fas fa-receipt"></i><p>لا توجد معاملات لهذا المتجر بعد</p></div>`;
             } else {
                 list.innerHTML = storeDebts.map(d => {
                     storeTotal += d.remaining;
@@ -1067,7 +1074,8 @@
                     </div>`;
                 }).join('');
             }
-            totalEl.innerText = storeTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            totalEl.innerText = storeTotal.toLocaleString('en-US', { minimumFractionDigits: 2,
+            maximumFractionDigits: 2 });
         }
 
         // ==================== إضافة دين داخل المتجر ====================
@@ -1096,14 +1104,14 @@
             document.getElementById('inlineDebtDate').valueAsDate = new Date();
             renderStoreDebts();
             showToast('تمت إضافة المعاملة بنجاح', 'success');
-            // تحقق من السقف
             checkLimitWarning();
         }
 
         function checkLimitWarning() {
             const grandTotal = debts.reduce((sum, d) => sum + d.remaining, 0);
             if (grandTotal > debtLimit) {
-                showToast(`⚠️ تنبيه: تجاوزت سقف الدين المسموح (${debtLimit} د.ل)! الإجمالي: ${grandTotal.toFixed(2)} د.ل`,
+                showToast(
+                    `⚠️ تنبيه: تجاوزت سقف الدين المسموح (${debtLimit} د.ل)! الإجمالي: ${grandTotal.toFixed(2)} د.ل`,
                     'warning');
             }
         }
@@ -1112,7 +1120,8 @@
         function addPayment(id) {
             const debt = debts.find(d => d.id === id);
             if (!debt) return;
-            const amount = parseFloat(prompt(`المبلغ المدفوع للمعاملة "${debt.desc}"\nالمتبقي: ${debt.remaining.toFixed(2)} د.ل`));
+            const amount = parseFloat(prompt(
+                `المبلغ المدفوع للمعاملة "${debt.desc}"\nالمتبقي: ${debt.remaining.toFixed(2)} د.ل`));
             if (isNaN(amount) || amount <= 0) return;
             if (amount > debt.remaining) {
                 showToast('المبلغ المدفوع أكبر من المتبقي!', 'error');
@@ -1176,30 +1185,149 @@
             if (!debt) return;
             if (!confirm(`حذف المعاملة "${debt.desc}" بقيمة ${debt.price.toFixed(2)} د.ل نهائياً؟`)) return;
             debts = debts.filter(d => d.id !== id);
-            // إن لم يعد للمتجر أي ديون، أبقِ المتجر موجوداً
             saveAll();
             renderStoreDebts();
             showToast('تم حذف المعاملة', 'info');
         }
 
-        // ==================== طباعة فاتورة المتجر ====================
+        // ==================== طباعة فاتورة المتجر (إصلاح كامل) ====================
         function printStoreInvoice() {
             if (!currentStore) return;
-            // إظهار قسم print-only
-            const printBanner = document.createElement('div');
-            printBanner.className = 'print-only';
-            printBanner.innerHTML =
-                `<h2 style="color:var(--primary);">كشف حساب - ${escapeHTML(currentStore)}</h2><p>منظومة ديوني - معاذ ابوصبيع</p><hr>`;
-            const storeView = document.getElementById('storeView');
-            storeView.insertBefore(printBanner, storeView.firstChild);
+            const storeDebts = debts.filter(d => d.store === currentStore);
+            let storeTotal = storeDebts.reduce((sum, d) => sum + d.remaining, 0);
+
+            // بناء محتوى الطباعة يدوياً داخل #printArea
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = `
+                <div class="print-only-banner" style="display:block;text-align:center;margin-bottom:20px;">
+                    <h2 style="color:var(--primary);margin:0;">كشف حساب - ${escapeHTML(currentStore)}</h2>
+                    <p style="margin:4px 0;">منظومة ديوني - معاذ ابوصبيع</p>
+                    <hr>
+                </div>
+                <div class="card">
+                    <p style="margin:0;font-weight:700;text-align:center;">
+                        إجمالي ديون المتجر: <strong style="color:var(--primary);font-size:1.4rem;">${storeTotal.toFixed(2)} د.ل</strong>
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="debt-table-header">
+                        <span>التاريخ</span><span>البيان</span><span>المتبقي</span>
+                    </div>
+                    ${storeDebts.length === 0 ? '<p style="text-align:center;padding:20px;">لا توجد معاملات</p>' : 
+                    storeDebts.map(d => `
+                        <div class="debt-row">
+                            <div class="debt-date">${d.date}</div>
+                            <div class="debt-desc">${escapeHTML(d.desc)}</div>
+                            <div class="debt-remaining">${d.remaining.toFixed(2)} د.ل</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            printArea.style.display = 'block';
+            printArea.style.position = 'absolute';
+            printArea.style.top = '0';
+            printArea.style.right = '0';
+            printArea.style.width = '100%';
+            printArea.style.background = '#fff';
+            printArea.style.zIndex = '99999';
+            printArea.style.padding = '20px';
+            printArea.style.maxWidth = '900px';
+            printArea.style.margin = '0 auto';
+
+
+             // إخفاء باقي المحتوى مؤقتاً
+            document.getElementById('appRoot').style.display = 'none';
+            document.getElementById('toastContainer').style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
 
             window.print();
 
-            // إزالة البانر بعد الطباعة
+            // إعادة كل شيء بعد الطباعة
             setTimeout(() => {
-                const banner = storeView.querySelector('.print-only');
-                if (banner) banner.remove();
-            }, 300);
+                printArea.style.display = 'none';
+                printArea.innerHTML = '';
+                document.getElementById('appRoot').style.display = '';
+                document.getElementById('toastContainer').style.display = '';
+                document.getElementById('modalOverlay').style.display = 'none';
+            }, 400);
+        }
+
+        // ==================== حفظ فاتورة المتجر كصورة PNG ====================
+        async function saveStoreAsImage() {
+            if (!currentStore) return;
+            const storeDebts = debts.filter(d => d.store === currentStore);
+            let storeTotal = storeDebts.reduce((sum, d) => sum + d.remaining, 0);
+
+            // إنشاء حاوية مؤقتة لالتقاط الصورة
+            const captureContainer = document.createElement('div');
+            captureContainer.style.position = 'absolute';
+            captureContainer.style.top = '-9999px';
+            captureContainer.style.right = '0';
+            captureContainer.style.width = '800px';
+            captureContainer.style.background = '#ffffff';
+            captureContainer.style.padding = '30px';
+            captureContainer.style.fontFamily = 'Tajawal, sans-serif';
+            captureContainer.style.direction = 'rtl';
+            captureContainer.style.textAlign = 'right';
+            captureContainer.style.color = '#1e293b';
+            captureContainer.style.borderRadius = '16px';
+            captureContainer.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
+            captureContainer.innerHTML = `
+                <div style="text-align:center;margin-bottom:25px;">
+                    <h2 style="color:#2563eb;margin:0;font-size:1.8rem;">كشف حساب - ${escapeHTML(currentStore)}</h2>
+                    <p style="margin:6px 0;color:#64748b;">منظومة ديوني - معاذ ابوصبيع</p>
+                    <p style="margin:4px 0;color:#64748b;">${new Date().toLocaleDateString('ar-LY')}</p>
+                    <hr style="border-color:#e2e8f0;">
+                </div>
+                <div style="text-align:center;margin-bottom:20px;font-size:1.2rem;font-weight:700;color:#2563eb;">
+                    إجمالي الديون: ${storeTotal.toFixed(2)} د.ل
+                </div>
+                <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #e2e8f0;color:#64748b;font-weight:700;font-size:0.9rem;">
+                            <th style="padding:10px;text-align:right;">التاريخ</th>
+                            <th style="padding:10px;text-align:right;">البيان</th>
+                            <th style="padding:10px;text-align:right;">المتبقي (د.ل)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${storeDebts.length === 0 ? 
+                            '<tr><td colspan="3" style="text-align:center;padding:30px;color:#64748b;">لا توجد معاملات</td></tr>' :
+                            storeDebts.map(d => `
+                                <tr style="border-bottom:1px solid #f1f5f9;">
+                                    <td style="padding:10px;">${d.date}</td>
+                                    <td style="padding:10px;font-weight:700;">${escapeHTML(d.desc)}</td>
+                                    <td style="padding:10px;font-weight:900;color:#2563eb;">${d.remaining.toFixed(2)}</td>
+                                </tr>
+                            `).join('')
+                        }
+                    </tbody>
+                </table>
+                <div style="text-align:center;margin-top:30px;color:#94a3b8;font-size:0.75rem;">
+                    تم الإنشاء بواسطة منظومة ديوني © معاذ ابوصبيع
+                </div>
+            `;
+            document.body.appendChild(captureContainer);
+
+            try {
+                const canvas = await html2canvas(captureContainer, {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+                const image = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `فاتورة_${currentStore.replace(/\\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.png`;
+                link.href = image;
+                link.click();
+                showToast('تم حفظ الفاتورة كصورة بنجاح 📸', 'success');
+            } catch (err) {
+                showToast('حدث خطأ أثناء حفظ الصورة. تأكد من اتصالك بالإنترنت لتحميل المكتبة.', 'error');
+                console.error(err);
+            } finally {
+                document.body.removeChild(captureContainer);
+            }
         }
 
         // ==================== اختصار لوحة المفاتيح ====================
@@ -1211,7 +1339,6 @@
                     goToDashboard();
                 }
             }
-            // Ctrl+F أو / للتركيز على البحث
             if ((e.ctrlKey && e.key === 'f') || (e.key === '/' && !currentStore && document.activeElement ===
                     document.body)) {
                 e.preventDefault();
