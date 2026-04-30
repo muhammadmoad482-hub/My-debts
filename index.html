@@ -3,290 +3,325 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منظومة ديوني الاحترافية | معاذ ابوصبيع</title>
-    
-    <meta name="theme-color" content="#2563eb">
-    <link rel="manifest" href="manifest.json">
-    
+    <title>منظومة ديوني | تطوير معاذ ابوصبيع</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
         :root {
-            --primary: #2563eb;
-            --danger: #ef4444;
-            --success: #10b981;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #1e293b;
-            --limit-color: #ef4444;
+            --primary: #2563eb; --danger: #ef4444; --success: #10b981;
+            --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
         }
 
-        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
-        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; transition: 0.3s; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding-bottom: 100px; }
 
-        /* التبويبات */
-        .tabs { display: flex; background: var(--card); border-radius: 15px; padding: 5px; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .tab-btn { flex: 1; padding: 12px; border: none; background: none; cursor: pointer; border-radius: 10px; font-weight: 700; color: #64748b; }
-        .tab-btn.active { background: var(--primary); color: white; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* الهيدر */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .dev-branding { font-weight: 900; color: var(--primary); font-size: 1.2rem; }
 
         /* البطاقات */
-        .card { background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .card { background: var(--card); padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; position: relative; }
         
-        /* تنبيه سقف الدين */
-        .balance-card { text-align: center; border-top: 5px solid var(--primary); }
-        .balance-card.over-limit { border-top-color: var(--limit-color); animation: pulse 2s infinite; }
-        .balance-card.over-limit h1 { color: var(--limit-color); }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        /* المدخلات */
+        .input-bar { display: flex; flex-direction: column; gap: 12px; }
+        input, select { padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; outline: none; background: #fff; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .btn-main { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-main:hover { opacity: 0.9; transform: scale(0.98); }
 
-        /* النماذج */
-        .grid-form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
-        input, select { padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; width: 100%; outline: none; }
-        .btn { padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-add { background: var(--primary); color: white; width: 100%; }
+        /* المتاجر والقوائم */
+        .store-item { background: var(--card); padding: 20px; border-radius: 15px; border-right: 6px solid var(--primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f1f5f9; }
+        
+        /* شريط التنقل */
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; padding: 15px; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 1000; }
+        .nav-link { flex: 1; text-align: center; color: #94a3b8; cursor: pointer; font-size: 0.8rem; }
+        .nav-link i { display: block; font-size: 1.5rem; margin-bottom: 5px; }
+        .nav-link.active { color: var(--primary); font-weight: 900; }
 
-        /* جدول الديون */
-        .debt-item { border-bottom: 1px solid #f1f5f9; padding: 15px 0; }
-        .debt-header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .debt-details { font-size: 0.9rem; color: #64748b; margin-top: 5px; }
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
-        .badge-to-me { background: #dcfce7; color: #166534; }
-        .badge-on-me { background: #fee2e2; color: #991b1b; }
-
-        /* سجل الدفعات */
-        .payments-log { background: #f8fafc; padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 0.85rem; }
-        .payment-entry { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+        /* حقوق المطور */
+        .footer-rights { text-align: center; font-size: 0.8rem; color: #64748b; margin-top: 20px; padding: 10px; border-top: 1px solid #e2e8f0; }
+        .dev-sig { color: var(--primary); font-weight: 700; }
 
         /* الطباعة */
         @media print {
-            .tabs, .grid-form, .btn-add, .no-print { display: none !important; }
-            body { background: white; }
+            .no-print { display: none !important; }
+            .container { padding: 0; max-width: 100%; }
             .card { box-shadow: none; border: 1px solid #eee; }
-            .print-header { display: block !important; text-align: center; margin-bottom: 30px; }
+            .print-header { display: block !important; text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
         }
         .print-header { display: none; }
 
-        footer { text-align: center; padding: 30px; color: #64748b; }
-        .dev-badge { background: #1e293b; color: white; padding: 6px 15px; border-radius: 50px; font-weight: 700; font-size: 0.8rem; }
+        /* التنبيهات */
+        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 30px; border-radius: 50px; display: none; z-index: 9999; }
     </style>
 </head>
 <body>
 
+<div id="toast">تم الحفظ بنجاح</div>
+
 <div class="container">
     <div class="print-header">
-        <h1 style="color: #2563eb;">كشف حساب ديون</h1>
-        <p>تم استخراجه بواسطة: منظومة معاذ ابوصبيع</p>
-        <hr>
+        <h1>كشف حساب ديون</h1>
+        <p>المطور المسؤول: <b>معاذ ابوصبيع</b></p>
+        <p id="printDate"></p>
     </div>
 
-    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2 style="margin: 0; color: var(--primary);"><i class="fas fa-wallet"></i> ديونـي</h2>
-        <button class="btn" style="background: #e2e8f0;" onclick="window.print()"><i class="fas fa-print"></i> طباعة كشف</button>
+    <header class="no-print">
+        <div class="dev-branding"><i class="fas fa-file-invoice-dollar"></i> منظومة ديوني</div>
+        <div id="userGreeting" style="font-size: 0.9rem; font-weight: 700;">أهلاً معاذ</div>
     </header>
 
-    <div class="tabs no-print">
-        <button class="tab-btn active" onclick="showTab('main', this)">الرئيسية</button>
-        <button class="tab-btn" onclick="showTab('settings', this)">الإعدادات</button>
-    </div>
-
-    <section id="mainSection">
-        <div id="balanceCard" class="card balance-card">
-            <p style="margin: 0; color: #64748b;">إجمالي المبالغ المطلوبة</p>
-            <h1 id="totalAmount">0.00</h1>
-            <span>دينار ليبي (د.ل)</span>
-            <div id="limitAlert" style="display: none; color: var(--danger); font-weight: 700; margin-top: 10px;">
-                ⚠️ تنبيه: تم تجاوز سقف الدين (500 د.ل)!
-            </div>
+    <section id="homePage" class="page active">
+        <div class="card" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; text-align: center; padding: 40px 20px;">
+            <p style="margin: 0; opacity: 0.8;">الرصيد الإجمالي المتبقي</p>
+            <h1 id="mainBalance" style="font-size: 3.5rem; margin: 10px 0;">0.00</h1>
+            <p>دينار ليبي</p>
         </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="card" style="text-align: center;"><small>لي عند الغير</small><h2 id="totalLi" style="color: var(--success);">0</h2></div>
+            <div class="card" style="text-align: center;"><small>عليّ لغيري</small><h2 id="totalAly" style="color: var(--danger);">0</h2></div>
+        </div>
+    </section>
 
+    <section id="personalPage" class="page">
         <div class="card no-print">
-            <h3 style="margin-top: 0;"><i class="fas fa-plus-circle"></i> إضافة معاملة</h3>
-            <div class="grid-form">
-                <input type="text" id="debtName" placeholder="الاسم / الغرض">
-                <input type="number" id="debtPrice" placeholder="المبلغ">
-                <select id="debtCategory">
-                    <option value="مواد غذائية">مواد غذائية</option>
-                    <option value="رصيد مكالمات">رصيد مكالمات</option>
-                    <option value="قرض مالي">قرض مالي</option>
-                    <option value="أخرى">أخرى</option>
-                </select>
-            </div>
-            <div class="grid-form">
-                <select id="debtType">
-                    <option value="to_me">دين لي (عند الغير)</option>
-                    <option value="on_me">دين عليّ (لغيري)</option>
-                </select>
-                <input type="date" id="debtDate">
-                <button class="btn btn-add" onclick="addNewDebt()">حفظ المعاملة</button>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3><i class="fas fa-list"></i> سجل الديون الحالية</h3>
-            <div id="debtList">
+            <h3>إضافة دين شخصي</h3>
+            <div class="input-bar">
+                <input type="text" id="pName" placeholder="الاسم / البيان">
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="pAmount" placeholder="المبلغ" style="flex: 1;">
+                    <select id="pType" style="flex: 1;">
+                        <option value="li">دين لي</option>
+                        <option value="aly">دين عليّ</option>
+                    </select>
                 </div>
-        </div>
-    </section>
-
-    <section id="settingsSection" style="display: none;">
-        <div class="card">
-            <h3>إعدادات المنظومة</h3>
-            <div style="margin-bottom: 20px;">
-                <label>تحديد سقف الدين للتنبيه (د.ل):</label>
-                <input type="number" id="limitSetting" value="500" onchange="updateLimit(this.value)">
+                <button class="btn-main" onclick="addPersonal()">حفظ الدين <i class="fas fa-save"></i></button>
             </div>
-            <button class="btn btn-danger" style="background: #fee2e2; color: #991b1b; width: 100%;" onclick="clearData()">مسح كافة البيانات</button>
+        </div>
+        <div id="printAreaPersonal">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin:0;">سجل الديون الشخصية</h3>
+                    <button class="btn-main no-print" style="padding: 8px 15px; font-size: 0.8rem; background: #64748b;" onclick="window.print()"><i class="fas fa-print"></i> طباعة كشف</button>
+                </div>
+                <div id="personalList"></div>
+            </div>
         </div>
     </section>
 
-    <footer>
-        تطوير وبرمجة <br><br>
-        <span class="dev-badge">معاذ ابوصبيع - Muadh Abu Sbi'</span>
-    </footer>
+    <section id="storesPage" class="page">
+        <div id="storesListView">
+            <div class="card no-print">
+                <h3>إضافة متجر جديد</h3>
+                <div class="input-bar">
+                    <input type="text" id="storeNameInput" placeholder="اسم المحل أو المتجر">
+                    <button class="btn-main" onclick="addStore()">إضافة المتجر <i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            <div id="storesGrid"></div>
+        </div>
+
+        <div id="singleStoreView" style="display: none;">
+            <button onclick="hideStore()" class="no-print" style="margin-bottom: 15px; border: none; background: none; color: var(--primary); cursor: pointer; font-weight: 700;"><i class="fas fa-arrow-right"></i> العودة للمتاجر</button>
+            <div id="printAreaStore">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 id="currentStoreName" style="margin: 0;"></h2>
+                        <button class="btn-main no-print" style="background: #1e293b;" onclick="window.print()"><i class="fas fa-print"></i> طباعة الفاتورة</button>
+                    </div>
+                    <div class="input-bar no-print" style="margin-bottom: 25px; background: #f8fafc; padding: 15px; border-radius: 12px;">
+                        <input type="text" id="sDebtDesc" placeholder="بيان الدين (بضاعة، قرض...)">
+                        <input type="number" id="sDebtAmount" placeholder="المبلغ">
+                        <button class="btn-main" onclick="addDebtToStore()">إضافة للمحل</button>
+                    </div>
+                    <div id="storeDebtsList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="settingsPage" class="page">
+        <div class="card">
+            <h3><i class="fas fa-user-cog"></i> إعدادات المستخدم</h3>
+            <div class="input-bar">
+                <label>اسم صاحب المنظومة:</label>
+                <input type="text" id="userNameSetting" placeholder="اسمك الكريم" onchange="updateSettings()">
+            </div>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-database"></i> إدارة البيانات</h3>
+            <button class="btn-main" style="background: #64748b; width: 100%; margin-bottom: 10px;" onclick="exportData()"><i class="fas fa-file-export"></i> تصدير البيانات (Backup)</button>
+            <button class="btn-main" style="background: var(--danger); width: 100%;" onclick="resetAll()"><i class="fas fa-trash-alt"></i> تصفير المنظومة بالكامل</button>
+        </div>
+    </section>
+
+    <div class="footer-rights no-print">
+        جميع الحقوق محفوظة &copy; 2026 <br>
+        تم التطوير بواسطة المهندس <span class="dev-sig">معاذ ابوصبيع</span>
+    </div>
 </div>
 
+<nav class="nav-bar no-print">
+    <div class="nav-link active" onclick="showPage('homePage', this)"><i class="fas fa-chart-line"></i>الرئيسية</div>
+    <div class="nav-link" onclick="showPage('personalPage', this)"><i class="fas fa-user-friends"></i>شخصية</div>
+    <div class="nav-link" onclick="showPage('storesPage', this)"><i class="fas fa-store"></i>المتاجر</div>
+    <div class="nav-link" onclick="showPage('settingsPage', this)"><i class="fas fa-cog"></i>الإعدادات</div>
+</nav>
+
 <script>
-    let debts = JSON.parse(localStorage.getItem('maath_fin_data')) || [];
-    let debtLimit = localStorage.getItem('maath_debt_limit') || 500;
-
-    window.onload = () => {
-        document.getElementById('debtDate').valueAsDate = new Date();
-        document.getElementById('limitSetting').value = debtLimit;
-        renderDebts();
+    let db = JSON.parse(localStorage.getItem('maath_pro_v5')) || {
+        settings: { name: "معاذ ابوصبيع" },
+        personal: [],
+        stores: []
     };
+    let activeStoreIndex = null;
 
-    function showTab(tab, btn) {
-        document.querySelectorAll('section').forEach(s => s.style.display = 'none');
-        document.getElementById(tab + 'Section').style.display = 'block';
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    function showToast(m) {
+        const t = document.getElementById('toast');
+        t.innerText = m; t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 2000);
     }
 
-    function addNewDebt() {
-        const name = document.getElementById('debtName').value;
-        const total = parseFloat(document.getElementById('debtPrice').value);
-        const category = document.getElementById('debtCategory').value;
-        const type = document.getElementById('debtType').value;
-        const date = document.getElementById('debtDate').value;
+    function showPage(id, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+        render();
+    }
 
-        if (name && total) {
-            debts.push({
-                id: Date.now(),
-                name, total, category, type, date,
-                payments: [],
-                remaining: total
-            });
-            saveAndRender();
-            document.getElementById('debtName').value = '';
-            document.getElementById('debtPrice').value = '';
+    function addPersonal() {
+        const name = document.getElementById('pName').value;
+        const amount = parseFloat(document.getElementById('pAmount').value);
+        const type = document.getElementById('pType').value;
+        if(name && amount) {
+            db.personal.push({ id: Date.now(), name, amount, type, date: new Date().toLocaleDateString('ar-LY') });
+            save(); document.getElementById('pName').value = ''; document.getElementById('pAmount').value = '';
+            showToast("تم حفظ الدين الشخصي");
         }
     }
 
-    function addPartialPayment(id) {
-        const amount = parseFloat(prompt("أدخل قيمة الدفعة الجزئية بالدينار:"));
-        if (amount && !isNaN(amount)) {
-            const debt = debts.find(d => d.id === id);
-            if (amount <= debt.remaining) {
-                debt.payments.push({
-                    amount,
-                    date: new Date().toLocaleDateString('ar-LY')
-                });
-                debt.remaining -= amount;
-                saveAndRender();
-            } else {
-                alert("القيمة أكبر من المتبقي!");
-            }
+    function addStore() {
+        const name = document.getElementById('storeNameInput').value;
+        if(name) {
+            db.stores.push({ name, debts: [] });
+            save(); document.getElementById('storeNameInput').value = '';
+            showToast("تمت إضافة المتجر");
         }
     }
 
-    function deleteDebt(id) {
-        if (confirm("هل تريد حذف هذا السجل نهائياً؟")) {
-            debts = debts.filter(d => d.id !== id);
-            saveAndRender();
+    function openStore(idx) {
+        activeStoreIndex = idx;
+        document.getElementById('storesListView').style.display = 'none';
+        document.getElementById('singleStoreView').style.display = 'block';
+        document.getElementById('currentStoreName').innerText = db.stores[idx].name;
+        renderStoreItems();
+    }
+
+    function hideStore() {
+        document.getElementById('storesListView').style.display = 'block';
+        document.getElementById('singleStoreView').style.display = 'none';
+    }
+
+    function addDebtToStore() {
+        const desc = document.getElementById('sDebtDesc').value;
+        const amount = parseFloat(document.getElementById('sDebtAmount').value);
+        if(desc && amount) {
+            db.stores[activeStoreIndex].debts.push({ id: Date.now(), desc, amount, date: new Date().toLocaleDateString('ar-LY') });
+            save(); document.getElementById('sDebtDesc').value = ''; document.getElementById('sDebtAmount').value = '';
+            renderStoreItems();
+            showToast("تمت الإضافة للمتجر");
         }
     }
 
-    function saveAndRender() {
-        localStorage.setItem('maath_fin_data', JSON.stringify(debts));
-        renderDebts();
+    function deletePersonal(id) { if(confirm("حذف السجل؟")) { db.personal = db.personal.filter(p => p.id !== id); save(); } }
+    function deleteStoreDebt(id) { if(confirm("حذف؟")) { db.stores[activeStoreIndex].debts = db.stores[activeStoreIndex].debts.filter(d => d.id !== id); save(); renderStoreItems(); } }
+    function deleteStore(idx, e) { e.stopPropagation(); if(confirm("حذف المتجر بالكامل؟")) { db.stores.splice(idx, 1); save(); } }
+
+    function updateSettings() {
+        db.settings.name = document.getElementById('userNameSetting').value;
+        save();
     }
 
-    function renderDebts() {
-        const list = document.getElementById('debtList');
-        const totalDisp = document.getElementById('totalAmount');
-        const balanceCard = document.getElementById('balanceCard');
-        const limitAlert = document.getElementById('limitAlert');
+    function save() {
+        localStorage.setItem('maath_pro_v5', JSON.stringify(db));
+        render();
+    }
+
+    function render() {
+        document.getElementById('userGreeting').innerText = "أهلاً " + db.settings.name;
+        document.getElementById('userNameSetting').value = db.settings.name;
+        document.getElementById('printDate').innerText = "تاريخ الكشف: " + new Date().toLocaleDateString('ar-LY');
+
+        let li = 0, aly = 0;
+        db.personal.forEach(p => p.type === 'li' ? li += p.amount : aly += p.amount);
+        db.stores.forEach(s => s.debts.forEach(d => aly += d.amount));
         
-        list.innerHTML = '';
-        let totalVal = 0;
+        document.getElementById('mainBalance').innerText = (li - aly).toFixed(2);
+        document.getElementById('totalLi').innerText = li.toFixed(2);
+        document.getElementById('totalAly').innerText = aly.toFixed(2);
 
-        debts.forEach(debt => {
-            if (debt.type === 'to_me') totalVal += debt.remaining;
-            
-            const paymentsHtml = debt.payments.map(p => `
-                <div class="payment-entry">
-                    <span>دفعة بتاريخ ${p.date}</span>
-                    <span style="color: var(--success);">+ ${p.amount} د.ل</span>
+        // قائمة الشخصية
+        document.getElementById('personalList').innerHTML = db.personal.map(p => `
+            <div class="item-row">
+                <div>
+                    <span style="color:${p.type==='li'?'var(--success)':'var(--danger)'}; font-weight:900;">${p.type==='li'?'[لي]':'[عليّ]'}</span>
+                    <strong>${p.name}</strong><br><small>${p.date}</small>
                 </div>
-            `).join('');
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <b>${p.amount.toFixed(2)}</b>
+                    <button class="no-print" onclick="deletePersonal(${p.id})" style="border:none; background:none; color:var(--danger); cursor:pointer;"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        `).join('');
 
-            list.innerHTML += `
-                <div class="debt-item">
-                    <div class="debt-header">
-                        <div>
-                            <span class="badge ${debt.type === 'to_me' ? 'badge-to-me' : 'badge-on-me'}">
-                                ${debt.type === 'to_me' ? 'لي عند الغير' : 'عليّ لغيري'}
-                            </span>
-                            <strong style="display:block; margin-top:5px; font-size:1.1rem;">${debt.name}</strong>
-                            <div class="debt-details">التصنيف: ${debt.category} | التاريخ: ${debt.date}</div>
-                        </div>
-                        <div style="text-align: left;">
-                            <div style="font-weight: 900; font-size: 1.2rem;">${debt.remaining.toFixed(2)} د.ل</div>
-                            <small style="text-decoration: line-through; opacity: 0.5;">الأصل: ${debt.total}</small>
-                        </div>
-                    </div>
-                    
-                    ${debt.payments.length > 0 ? `<div class="payments-log">${paymentsHtml}</div>` : ''}
-                    
-                    <div class="no-print" style="margin-top: 10px; display: flex; gap: 10px;">
-                        <button class="btn" style="background:#f1f5f9; font-size:0.8rem; padding:5px 10px;" onclick="addPartialPayment(${debt.id})">
-                            <i class="fas fa-money-bill-wave"></i> دفع جزئي
-                        </button>
-                        <button class="btn" style="background:#fff1f2; color:#be123c; font-size:0.8rem; padding:5px 10px;" onclick="deleteDebt(${debt.id})">
-                            <i class="fas fa-trash"></i> حذف
-                        </button>
+        // قائمة المتاجر
+        document.getElementById('storesGrid').innerHTML = db.stores.map((s, i) => {
+            const total = s.debts.reduce((a, b) => a + b.amount, 0);
+            return `
+                <div class="store-item" onclick="openStore(${i})">
+                    <div><strong>${s.name}</strong><br><small>${s.debts.length} معاملات</small></div>
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <b style="color:var(--danger)">${total.toFixed(2)}</b>
+                        <button class="no-print" onclick="deleteStore(${i}, event)" style="border:none; background:none; color:#cbd5e1; cursor:pointer;"><i class="fas fa-times-circle"></i></button>
                     </div>
                 </div>
             `;
-        });
-
-        totalDisp.innerText = totalVal.toLocaleString('en-US', {minimumFractionDigits: 2});
-        
-        // فحص سقف الدين
-        if (totalVal >= debtLimit) {
-            balanceCard.classList.add('over-limit');
-            limitAlert.style.display = 'block';
-        } else {
-            balanceCard.classList.remove('over-limit');
-            limitAlert.style.display = 'none';
-        }
+        }).join('');
     }
 
-    function updateLimit(val) {
-        debtLimit = val;
-        localStorage.setItem('maath_debt_limit', val);
-        renderDebts();
+    function renderStoreItems() {
+        const s = db.stores[activeStoreIndex];
+        const total = s.debts.reduce((a, b) => a + b.amount, 0);
+        document.getElementById('storeDebtsList').innerHTML = s.debts.map(d => `
+            <div class="item-row">
+                <div><strong>${d.desc}</strong><br><small>${d.date}</small></div>
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <b>${d.amount.toFixed(2)}</b>
+                    <button class="no-print" onclick="deleteStoreDebt(${d.id})" style="border:none; background:none; color:var(--danger); cursor:pointer;"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        `).join('') + `<div style="text-align:left; padding-top:20px;"><strong>الإجمالي المتبقي للمحل: <span style="color:var(--danger); font-size:1.4rem;">${total.toFixed(2)} د.ل</span></strong></div>`;
     }
 
-    function clearData() {
-        if (confirm("هل أنت متأكد؟ سيتم مسح كافة البيانات ولا يمكن استرجاعها.")) {
-            localStorage.clear();
-            location.reload();
-        }
+    function resetAll() { if(confirm("سيتم حذف كل شيء! هل أنت متأكد؟")) { localStorage.clear(); location.reload(); } }
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+        const dlAnchorElem = document.createElement('a');
+        dlAnchorElem.setAttribute("href", dataStr);
+        dlAnchorElem.setAttribute("download", "ديوني_نسخة_احتياطية.json");
+        dlAnchorElem.click();
     }
+
+    window.onload = render;
 </script>
 
 </body>
-  </html>
-  
+</html>
