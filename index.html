@@ -3,325 +3,1221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منظومة ديوني | تطوير معاذ ابوصبيع</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <title>منظومة ديوني - معاذ ابوصبيع</title>
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
         :root {
-            --primary: #2563eb; --danger: #ef4444; --success: #10b981;
-            --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.2s ease;
         }
 
-        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; transition: 0.3s; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding-bottom: 100px; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
 
-        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-        .page { display: none; animation: fadeIn 0.3s ease; }
-        .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* ========== توست الإشعارات ========== */
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            width: 90%;
+            max-width: 450px;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            animation: slideDown 0.4s ease, fadeOut 0.4s ease 2.6s forwards;
+            pointer-events: auto;
+            cursor: pointer;
+            text-align: right;
+        }
+        .toast-success {
+            background: #059669;
+        }
+        .toast-error {
+            background: #dc2626;
+        }
+        .toast-warning {
+            background: #d97706;
+        }
+        .toast-info {
+            background: #2563eb;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+        }
 
-        /* الهيدر */
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        .dev-branding { font-weight: 900; color: var(--primary); font-size: 1.2rem; }
+        /* ========== المودال ========== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 8000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeInOverlay 0.25s ease;
+        }
+        @keyframes fadeInOverlay {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 25px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .modal h3 {
+            margin: 0 0 20px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+        .modal .form-group {
+            margin-bottom: 14px;
+        }
+        .modal .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .modal input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .modal .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
 
-        /* البطاقات */
-        .card { background: var(--card); padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; position: relative; }
-        
-        /* المدخلات */
-        .input-bar { display: flex; flex-direction: column; gap: 12px; }
-        input, select { padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; outline: none; background: #fff; }
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-        .btn-main { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-main:hover { opacity: 0.9; transform: scale(0.98); }
+        /* ========== الحاوية الرئيسية ========== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px;
+        }
 
-        /* المتاجر والقوائم */
-        .store-item { background: var(--card); padding: 20px; border-radius: 15px; border-right: 6px solid var(--primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border: 1px solid #e2e8f0; }
-        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f1f5f9; }
-        
-        /* شريط التنقل */
-        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; padding: 15px; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 1000; }
-        .nav-link { flex: 1; text-align: center; color: #94a3b8; cursor: pointer; font-size: 0.8rem; }
-        .nav-link i { display: block; font-size: 1.5rem; margin-bottom: 5px; }
-        .nav-link.active { color: var(--primary); font-weight: 900; }
+        /* ========== الهيدر ========== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 8px 0;
+        }
+        .app-header .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+        .app-header .logo i {
+            font-size: 1.8rem;
+        }
+        .app-header .date-badge {
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            box-shadow: var(--shadow);
+            white-space: nowrap;
+        }
 
-        /* حقوق المطور */
-        .footer-rights { text-align: center; font-size: 0.8rem; color: #64748b; margin-top: 20px; padding: 10px; border-top: 1px solid #e2e8f0; }
-        .dev-sig { color: var(--primary); font-weight: 700; }
+        /* ========== البطاقات ========== */
+        .card {
+            background: var(--card);
+            padding: 22px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
 
-        /* الطباعة */
+        /* ========== بطاقة الملخص ========== */
+        .summary-card {
+            text-align: center;
+            border-top: 5px solid var(--primary);
+            background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .summary-card .label {
+            color: var(--text-light);
+            font-weight: 700;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        .summary-card .total-amount {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 8px 0;
+            transition: color 0.4s;
+        }
+        .total-normal {
+            color: var(--primary);
+        }
+        .total-warning {
+            color: #d97706;
+            animation: pulse 1.2s infinite;
+        }
+        .total-danger {
+            color: #dc2626;
+            animation: pulse 0.7s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .limit-bar-wrap {
+            background: #e5e7eb;
+            border-radius: 20px;
+            height: 8px;
+            margin: 12px auto 0;
+            max-width: 400px;
+            overflow: hidden;
+        }
+        .limit-bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease, background 0.5s;
+            background: var(--success);
+        }
+
+        /* ========== شريط البحث ========== */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 6px;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 14px 50px 14px 18px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            font-size: 1rem;
+            outline: none;
+            background: #fff;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        .search-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+        }
+        .search-wrap .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        /* ========== شبكة بطاقات المتاجر ========== */
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+        @media (max-width: 500px) {
+            .stores-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+        }
+        .store-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .store-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: #93c5fd;
+        }
+        .store-card:active {
+            transform: scale(0.96);
+        }
+        .store-card .store-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+        .store-card:hover .store-icon {
+            transform: scale(1.1);
+        }
+        .store-card .store-name {
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--text);
+            margin: 4px 0;
+            word-break: break-word;
+        }
+        .store-card .store-total {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin: 4px 0;
+        }
+        .store-card .store-count {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .store-card .arrow-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 12px;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .store-card:hover .arrow-indicator {
+            color: var(--primary);
+        }
+
+        /* حالة فارغة */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+        .empty-state p {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* ========== زر عام ========== */
+        .btn {
+            padding: 11px 18px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+        .btn-danger {
+            background: #fff;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+        .btn-danger:hover {
+            background: #fef2f2;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+        }
+        .btn-xs {
+            padding: 5px 9px;
+            font-size: 0.7rem;
+            border-radius: 6px;
+            gap: 4px;
+        }
+        .btn-icon-only {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            justify-content: center;
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-icon-only:hover {
+            background: #e2e8f0;
+        }
+
+        /* ========== عرض تفاصيل المتجر ========== */
+        .store-detail-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .store-detail-header .store-title-lg {
+            font-weight: 900;
+            font-size: 1.4rem;
+            flex: 1;
+            min-width: 150px;
+            word-break: break-word;
+        }
+        .debt-table-header {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr 1fr 1.2fr;
+            padding: 10px 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            border-bottom: 2px solid var(--border);
+            text-align: right;
+        }
+        .debt-row {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr 1fr 1.2fr;
+            padding: 12px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            align-items: center;
+            transition: var(--transition);
+            text-align: right;
+        }
+        .debt-row:hover {
+            background: #f8fafc;
+        }
+        .debt-row.paid-row {
+            opacity: 0.55;
+            text-decoration: line-through;
+            text-decoration-color: #cbd5e1;
+        }
+        .debt-row .debt-date {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+        .debt-row .debt-desc {
+            font-weight: 700;
+            word-break: break-word;
+        }
+        .debt-row .debt-remaining {
+            font-weight: 900;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        .debt-row.paid-row .debt-remaining {
+            color: var(--success);
+        }
+        .debt-row .debt-actions {
+            display: flex;
+            gap: 4px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 550px) {
+            .debt-table-header,
+            .debt-row {
+                grid-template-columns: 1fr 1.5fr 1fr;
+            }
+            .debt-table-header span:last-child,
+            .debt-row .debt-actions {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+                margin-top: 4px;
+            }
+        }
+
+        /* ========== نموذج إضافة دين داخل المتجر ========== */
+        .inline-add-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            padding: 14px 0;
+            border-top: 2px dashed var(--border);
+            margin-top: 10px;
+        }
+        .inline-add-form input {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .inline-add-form input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+        .inline-add-form .btn {
+            flex-shrink: 0;
+        }
+
+        /* ========== الفوتر ========== */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-light);
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            font-size: 0.9rem;
+        }
+        .dev-badge {
+            background: #1e293b;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+        .dev-badge i {
+            margin-left: 4px;
+        }
+
+        /* ========== الطباعة ========== */
         @media print {
-            .no-print { display: none !important; }
-            .container { padding: 0; max-width: 100%; }
-            .card { box-shadow: none; border: 1px solid #eee; }
-            .print-header { display: block !important; text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
+            body {
+                background: #fff;
+                font-size: 13px;
+            }
+            .no-print,
+            .btn,
+            .inline-add-form,
+            .search-wrap,
+            .modal-overlay,
+            #toastContainer,
+            .debt-actions,
+            .arrow-indicator,
+            .limit-bar-wrap,
+            .btn-row,
+            footer,
+            .app-header .date-badge,
+            .store-detail-header .btn,
+            .store-card .arrow-indicator {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                margin-bottom: 10px;
+                padding: 12px;
+                break-inside: avoid;
+            }
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .store-card {
+                cursor: default;
+                break-inside: avoid;
+            }
+            .summary-card {
+                border-top: 3px solid #000;
+                background: #fff;
+            }
+            .debt-row {
+                break-inside: avoid;
+            }
+            .print-only {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 16px;
+            }
+            #dashboardView,
+            #storeView {
+                display: block !important;
+            }
+            #storeView .card {
+                margin-bottom: 8px;
+            }
         }
-        .print-header { display: none; }
+        .print-only {
+            display: none;
+        }
 
-        /* التنبيهات */
-        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 30px; border-radius: 50px; display: none; z-index: 9999; }
+        /* تحسين للجوال */
+        @media (max-width: 400px) {
+            .stores-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .summary-card .total-amount {
+                font-size: 2.2rem;
+            }
+            .app-header .logo {
+                font-size: 1.2rem;
+            }
+            .btn {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+            }
+        }
     </style>
 </head>
 <body>
 
-<div id="toast">تم الحفظ بنجاح</div>
+    <!-- حاوية الإشعارات المنبثقة -->
+    <div id="toastContainer"></div>
 
-<div class="container">
-    <div class="print-header">
-        <h1>كشف حساب ديون</h1>
-        <p>المطور المسؤول: <b>معاذ ابوصبيع</b></p>
-        <p id="printDate"></p>
-    </div>
+    <!-- المودال (يُملأ ديناميكياً) -->
+    <div id="modalOverlay" class="modal-overlay" style="display:none;"></div>
 
-    <header class="no-print">
-        <div class="dev-branding"><i class="fas fa-file-invoice-dollar"></i> منظومة ديوني</div>
-        <div id="userGreeting" style="font-size: 0.9rem; font-weight: 700;">أهلاً معاذ</div>
-    </header>
+    <!-- ==================== المحتوى الرئيسي ==================== -->
+    <div class="container" id="appRoot">
 
-    <section id="homePage" class="page active">
-        <div class="card" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; text-align: center; padding: 40px 20px;">
-            <p style="margin: 0; opacity: 0.8;">الرصيد الإجمالي المتبقي</p>
-            <h1 id="mainBalance" style="font-size: 3.5rem; margin: 10px 0;">0.00</h1>
-            <p>دينار ليبي</p>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <div class="card" style="text-align: center;"><small>لي عند الغير</small><h2 id="totalLi" style="color: var(--success);">0</h2></div>
-            <div class="card" style="text-align: center;"><small>عليّ لغيري</small><h2 id="totalAly" style="color: var(--danger);">0</h2></div>
-        </div>
-    </section>
+        <!-- رأس التطبيق -->
+        <header class="app-header no-print">
+            <h2 class="logo"><i class="fas fa-wallet"></i> منظومة ديوني</h2>
+            <span class="date-badge"><i class="far fa-calendar-alt"></i> <span id="currentDate"></span></span>
+        </header>
 
-    <section id="personalPage" class="page">
-        <div class="card no-print">
-            <h3>إضافة دين شخصي</h3>
-            <div class="input-bar">
-                <input type="text" id="pName" placeholder="الاسم / البيان">
-                <div style="display: flex; gap: 10px;">
-                    <input type="number" id="pAmount" placeholder="المبلغ" style="flex: 1;">
-                    <select id="pType" style="flex: 1;">
-                        <option value="li">دين لي</option>
-                        <option value="aly">دين عليّ</option>
-                    </select>
+        <!-- ========== وجهة لوحة التحكم ========== -->
+        <div id="dashboardView">
+            <!-- بطاقة الملخص -->
+            <div class="card summary-card">
+                <p class="label">إجمالي كافة الديون المطلوبة (د.ل)</p>
+                <h1 class="total-amount total-normal" id="grandTotal">0.00</h1>
+                <div class="limit-bar-wrap">
+                    <div class="limit-bar-fill" id="limitBar" style="width:0%;"></div>
                 </div>
-                <button class="btn-main" onclick="addPersonal()">حفظ الدين <i class="fas fa-save"></i></button>
+                <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-light);">
+                    سقف التنبيه: <strong id="limitDisplay">500</strong> د.ل
+                </p>
+            </div>
+
+            <!-- شريط البحث + إضافة متجر -->
+            <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+                <div class="search-wrap" style="flex:1;min-width:200px;">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن متجر بالاسم..." oninput="filterStores()">
+                </div>
+                <button class="btn btn-primary" onclick="openAddStoreModal()" style="flex-shrink:0;">
+                    <i class="fas fa-plus-circle"></i> إضافة متجر
+                </button>
+            </div>
+
+            <!-- شبكة بطاقات المتاجر -->
+            <div class="stores-grid" id="storesGrid"></div>
+            <!-- حالة فارغة -->
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <i class="fas fa-store-slash"></i>
+                <p>لا توجد متاجر حتى الآن</p>
+                <button class="btn btn-primary" onclick="openAddStoreModal()">
+                    <i class="fas fa-plus-circle"></i> أضف أول متجر
+                </button>
             </div>
         </div>
-        <div id="printAreaPersonal">
+
+        <!-- ========== وجهة تفاصيل المتجر ========== -->
+        <div id="storeView" style="display:none;">
+            <div class="store-detail-header no-print">
+                <button class="btn btn-outline btn-sm" onclick="goToDashboard()">
+                    <i class="fas fa-arrow-right"></i> رجوع
+                </button>
+                <span class="store-title-lg" id="storeViewTitle">اسم المتجر</span>
+                <button class="btn btn-icon-only" onclick="openEditStoreModal()" title="تعديل اسم المتجر">
+                    <i class="fas fa-pen-to-square"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deleteCurrentStore()" title="حذف المتجر">
+                    <i class="fas fa-trash-can"></i>
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="printStoreInvoice()" title="طباعة الفاتورة">
+                    <i class="fas fa-print"></i> طباعة
+                </button>
+            </div>
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="margin:0;">سجل الديون الشخصية</h3>
-                    <button class="btn-main no-print" style="padding: 8px 15px; font-size: 0.8rem; background: #64748b;" onclick="window.print()"><i class="fas fa-print"></i> طباعة كشف</button>
-                </div>
-                <div id="personalList"></div>
+                <p style="margin:0;font-weight:700;color:var(--text-light);">
+                    إجمالي ديون المتجر: <strong style="color:var(--primary);font-size:1.3rem;" id="storeViewTotal">0.00</strong> د.ل
+                </p>
             </div>
-        </div>
-    </section>
-
-    <section id="storesPage" class="page">
-        <div id="storesListView">
-            <div class="card no-print">
-                <h3>إضافة متجر جديد</h3>
-                <div class="input-bar">
-                    <input type="text" id="storeNameInput" placeholder="اسم المحل أو المتجر">
-                    <button class="btn-main" onclick="addStore()">إضافة المتجر <i class="fas fa-plus"></i></button>
+            <!-- قائمة الديون -->
+            <div class="card" id="storeDebtsCard">
+                <div class="debt-table-header">
+                    <span>التاريخ</span><span>البيان</span><span>المتبقي</span><span class="no-print">إجراءات</span>
                 </div>
-            </div>
-            <div id="storesGrid"></div>
-        </div>
-
-        <div id="singleStoreView" style="display: none;">
-            <button onclick="hideStore()" class="no-print" style="margin-bottom: 15px; border: none; background: none; color: var(--primary); cursor: pointer; font-weight: 700;"><i class="fas fa-arrow-right"></i> العودة للمتاجر</button>
-            <div id="printAreaStore">
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2 id="currentStoreName" style="margin: 0;"></h2>
-                        <button class="btn-main no-print" style="background: #1e293b;" onclick="window.print()"><i class="fas fa-print"></i> طباعة الفاتورة</button>
-                    </div>
-                    <div class="input-bar no-print" style="margin-bottom: 25px; background: #f8fafc; padding: 15px; border-radius: 12px;">
-                        <input type="text" id="sDebtDesc" placeholder="بيان الدين (بضاعة، قرض...)">
-                        <input type="number" id="sDebtAmount" placeholder="المبلغ">
-                        <button class="btn-main" onclick="addDebtToStore()">إضافة للمحل</button>
-                    </div>
-                    <div id="storeDebtsList"></div>
+                <div id="storeDebtsList"></div>
+                <!-- نموذج إضافة دين سريع -->
+                <div class="inline-add-form no-print" id="inlineAddForm">
+                    <input type="date" id="inlineDebtDate" style="max-width:130px;">
+                    <input type="text" id="inlineDebtDesc" placeholder="البيان (بضاعة، رصيد...)" style="min-width:130px;">
+                    <input type="number" id="inlineDebtPrice" placeholder="المبلغ" style="max-width:110px;" step="0.01">
+                    <button class="btn btn-primary" onclick="addDebtInline()">
+                        <i class="fas fa-save"></i> حفظ
+                    </button>
                 </div>
             </div>
         </div>
-    </section>
 
-    <section id="settingsPage" class="page">
-        <div class="card">
-            <h3><i class="fas fa-user-cog"></i> إعدادات المستخدم</h3>
-            <div class="input-bar">
-                <label>اسم صاحب المنظومة:</label>
-                <input type="text" id="userNameSetting" placeholder="اسمك الكريم" onchange="updateSettings()">
-            </div>
-        </div>
-        <div class="card">
-            <h3><i class="fas fa-database"></i> إدارة البيانات</h3>
-            <button class="btn-main" style="background: #64748b; width: 100%; margin-bottom: 10px;" onclick="exportData()"><i class="fas fa-file-export"></i> تصدير البيانات (Backup)</button>
-            <button class="btn-main" style="background: var(--danger); width: 100%;" onclick="resetAll()"><i class="fas fa-trash-alt"></i> تصفير المنظومة بالكامل</button>
-        </div>
-    </section>
-
-    <div class="footer-rights no-print">
-        جميع الحقوق محفوظة &copy; 2026 <br>
-        تم التطوير بواسطة المهندس <span class="dev-sig">معاذ ابوصبيع</span>
+        <!-- الفوتر -->
+        <footer>
+            جميع الحقوق محفوظة للمطور<br>
+            <span class="dev-badge"><i class="fas fa-code"></i> معاذ ابوصبيع - Muadh Abu Sbi'</span>
+        </footer>
     </div>
-</div>
 
-<nav class="nav-bar no-print">
-    <div class="nav-link active" onclick="showPage('homePage', this)"><i class="fas fa-chart-line"></i>الرئيسية</div>
-    <div class="nav-link" onclick="showPage('personalPage', this)"><i class="fas fa-user-friends"></i>شخصية</div>
-    <div class="nav-link" onclick="showPage('storesPage', this)"><i class="fas fa-store"></i>المتاجر</div>
-    <div class="nav-link" onclick="showPage('settingsPage', this)"><i class="fas fa-cog"></i>الإعدادات</div>
-</nav>
+    <script>
+        // ==================== البيانات ====================
+        const STORAGE_DEBTS = 'maath_stores_data';
+        const STORAGE_STORES = 'maath_stores_list';
+        const DEFAULT_LIMIT = 500;
 
-<script>
-    let db = JSON.parse(localStorage.getItem('maath_pro_v5')) || {
-        settings: { name: "معاذ ابوصبيع" },
-        personal: [],
-        stores: []
-    };
-    let activeStoreIndex = null;
+        let debts = JSON.parse(localStorage.getItem(STORAGE_DEBTS)) || [];
+        let stores = JSON.parse(localStorage.getItem(STORAGE_STORES)) || [];
+        let debtLimit = DEFAULT_LIMIT;
+        let currentStore = null; // اسم المتجر المعروض حالياً
 
-    function showToast(m) {
-        const t = document.getElementById('toast');
-        t.innerText = m; t.style.display = 'block';
-        setTimeout(() => t.style.display = 'none', 2000);
-    }
+        // ==================== التهيئة ====================
+        window.onload = () => {
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('ar-LY', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            document.getElementById('limitDisplay').innerText = debtLimit;
+            // استخلاص المتاجر من الديون إن لم تكن موجودة
+            if (stores.length === 0 && debts.length > 0) {
+                const uniqueNames = [...new Set(debts.map(d => d.store))];
+                stores = uniqueNames.map(name => ({ name, createdAt: Date.now() }));
+                saveStores();
+            }
+            // التأكد من وجود كل متجر في قائمة stores
+            const storeNamesInDebts = [...new Set(debts.map(d => d.store))];
+            storeNamesInDebts.forEach(name => {
+                if (!stores.find(s => s.name === name)) {
+                    stores.push({ name, createdAt: Date.now() });
+                }
+            });
+            saveStores();
+            renderDashboard();
+        };
 
-    function showPage(id, el) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
-        el.classList.add('active');
-        render();
-    }
-
-    function addPersonal() {
-        const name = document.getElementById('pName').value;
-        const amount = parseFloat(document.getElementById('pAmount').value);
-        const type = document.getElementById('pType').value;
-        if(name && amount) {
-            db.personal.push({ id: Date.now(), name, amount, type, date: new Date().toLocaleDateString('ar-LY') });
-            save(); document.getElementById('pName').value = ''; document.getElementById('pAmount').value = '';
-            showToast("تم حفظ الدين الشخصي");
+        // ==================== دوال الحفظ ====================
+        function saveDebts() {
+            localStorage.setItem(STORAGE_DEBTS, JSON.stringify(debts));
         }
-    }
 
-    function addStore() {
-        const name = document.getElementById('storeNameInput').value;
-        if(name) {
-            db.stores.push({ name, debts: [] });
-            save(); document.getElementById('storeNameInput').value = '';
-            showToast("تمت إضافة المتجر");
+        function saveStores() {
+            localStorage.setItem(STORAGE_STORES, JSON.stringify(stores));
         }
-    }
 
-    function openStore(idx) {
-        activeStoreIndex = idx;
-        document.getElementById('storesListView').style.display = 'none';
-        document.getElementById('singleStoreView').style.display = 'block';
-        document.getElementById('currentStoreName').innerText = db.stores[idx].name;
-        renderStoreItems();
-    }
-
-    function hideStore() {
-        document.getElementById('storesListView').style.display = 'block';
-        document.getElementById('singleStoreView').style.display = 'none';
-    }
-
-    function addDebtToStore() {
-        const desc = document.getElementById('sDebtDesc').value;
-        const amount = parseFloat(document.getElementById('sDebtAmount').value);
-        if(desc && amount) {
-            db.stores[activeStoreIndex].debts.push({ id: Date.now(), desc, amount, date: new Date().toLocaleDateString('ar-LY') });
-            save(); document.getElementById('sDebtDesc').value = ''; document.getElementById('sDebtAmount').value = '';
-            renderStoreItems();
-            showToast("تمت الإضافة للمتجر");
+        function saveAll() {
+            saveDebts();
+            saveStores();
         }
-    }
 
-    function deletePersonal(id) { if(confirm("حذف السجل؟")) { db.personal = db.personal.filter(p => p.id !== id); save(); } }
-    function deleteStoreDebt(id) { if(confirm("حذف؟")) { db.stores[activeStoreIndex].debts = db.stores[activeStoreIndex].debts.filter(d => d.id !== id); save(); renderStoreItems(); } }
-    function deleteStore(idx, e) { e.stopPropagation(); if(confirm("حذف المتجر بالكامل؟")) { db.stores.splice(idx, 1); save(); } }
+        // ==================== التوست ====================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+            toast.onclick = () => toast.remove();
+            container.appendChild(toast);
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3200);
+        }
 
-    function updateSettings() {
-        db.settings.name = document.getElementById('userNameSetting').value;
-        save();
-    }
+        // ==================== المودال ====================
+        function showModal(html) {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.innerHTML = `<div class="modal">${html}</div>`;
+            overlay.style.display = 'flex';
+            overlay.onclick = (e) => {
+                if (e.target === overlay) closeModal();
+            };
+        }
 
-    function save() {
-        localStorage.setItem('maath_pro_v5', JSON.stringify(db));
-        render();
-    }
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.getElementById('modalOverlay').innerHTML = '';
+        }
 
-    function render() {
-        document.getElementById('userGreeting').innerText = "أهلاً " + db.settings.name;
-        document.getElementById('userNameSetting').value = db.settings.name;
-        document.getElementById('printDate').innerText = "تاريخ الكشف: " + new Date().toLocaleDateString('ar-LY');
+        // ==================== التنقل بين الوجهات ====================
+        function goToDashboard() {
+            currentStore = null;
+            document.getElementById('dashboardView').style.display = 'block';
+            document.getElementById('storeView').style.display = 'none';
+            renderDashboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-        let li = 0, aly = 0;
-        db.personal.forEach(p => p.type === 'li' ? li += p.amount : aly += p.amount);
-        db.stores.forEach(s => s.debts.forEach(d => aly += d.amount));
-        
-        document.getElementById('mainBalance').innerText = (li - aly).toFixed(2);
-        document.getElementById('totalLi').innerText = li.toFixed(2);
-        document.getElementById('totalAly').innerText = aly.toFixed(2);
+        function openStoreView(storeName) {
+            currentStore = storeName;
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById('storeView').style.display = 'block';
+            document.getElementById('storeViewTitle').innerText = storeName;
+            document.getElementById('inlineDebtDate').valueAsDate = new Date();
+            document.getElementById('inlineDebtDesc').value = '';
+            document.getElementById('inlineDebtPrice').value = '';
+            renderStoreDebts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-        // قائمة الشخصية
-        document.getElementById('personalList').innerHTML = db.personal.map(p => `
-            <div class="item-row">
-                <div>
-                    <span style="color:${p.type==='li'?'var(--success)':'var(--danger)'}; font-weight:900;">${p.type==='li'?'[لي]':'[عليّ]'}</span>
-                    <strong>${p.name}</strong><br><small>${p.date}</small>
+        // ==================== لوحة التحكم ====================
+        function renderDashboard() {
+            const grid = document.getElementById('storesGrid');
+            const empty = document.getElementById('emptyState');
+            const grandTotalEl = document.getElementById('grandTotal');
+            const limitBar = document.getElementById('limitBar');
+
+            let grandTotal = 0;
+            const storeTotals = {};
+
+            debts.forEach(d => {
+                grandTotal += d.remaining;
+                storeTotals[d.store] = (storeTotals[d.store] || 0) + d.remaining;
+            });
+
+            // تحديث الملخص
+            grandTotalEl.innerText = grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const ratio = Math.min(grandTotal / debtLimit, 1.2);
+            limitBar.style.width = Math.min(ratio * 100, 100) + '%';
+
+            // ألوان التحذير
+            grandTotalEl.classList.remove('total-normal', 'total-warning', 'total-danger');
+            if (grandTotal > debtLimit) {
+                grandTotalEl.classList.add('total-danger');
+                limitBar.style.background = '#dc2626';
+            } else if (grandTotal >= debtLimit * 0.75) {
+                grandTotalEl.classList.add('total-warning');
+                limitBar.style.background = '#f59e0b';
+            } else {
+                grandTotalEl.classList.add('total-normal');
+                limitBar.style.background = '#10b981';
+            }
+
+            // بناء بطاقات المتاجر
+            if (stores.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+            } else {
+                empty.style.display = 'none';
+                const searchTerm = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+                const filtered = stores.filter(s => {
+                    if (!searchTerm) return true;
+                    return s.name.toLowerCase().includes(searchTerm);
+                });
+
+                if (filtered.length === 0 && stores.length > 0 && searchTerm) {
+                    grid.innerHTML =
+                        `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-search"></i><p>لا توجد نتائج لـ "${searchTerm}"</p></div>`;
+                } else {
+                    grid.innerHTML = filtered.map(s => {
+                        const total = storeTotals[s.name] || 0;
+                        const count = debts.filter(d => d.store === s.name).length;
+                        return `
+                        <div class="store-card" onclick="openStoreView('${escapeHTML(s.name)}')">
+                            <div class="store-icon"><i class="fas fa-shop"></i></div>
+                            <div class="store-name">${escapeHTML(s.name)}</div>
+                            <div class="store-total">${total.toFixed(2)} د.ل</div>
+                            <div class="store-count">${count} معاملة</div>
+                            <div class="arrow-indicator"><i class="fas fa-chevron-left"></i></div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+        }
+
+        function filterStores() {
+            renderDashboard();
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.innerText = str;
+            return div.innerHTML;
+        }
+
+        // ==================== إضافة متجر ====================
+        function openAddStoreModal() {
+            const html = `
+                <h3><i class="fas fa-plus-circle"></i> إضافة متجر جديد</h3>
+                <div class="form-group">
+                    <label>اسم المتجر</label>
+                    <input type="text" id="newStoreName" placeholder="مثال: متجر المسافر">
                 </div>
-                <div style="display:flex; align-items:center; gap:15px;">
-                    <b>${p.amount.toFixed(2)}</b>
-                    <button class="no-print" onclick="deletePersonal(${p.id})" style="border:none; background:none; color:var(--danger); cursor:pointer;"><i class="fas fa-trash"></i></button>
+                <div class="btn-row">
+                    <button class="btn btn-outline btn-sm" onclick="closeModal()">إلغاء</button>
+                    <button class="btn btn-primary btn-sm" onclick="addStoreFromModal()">حفظ المتجر</button>
+                </div>`;
+            showModal(html);
+            setTimeout(() => document.getElementById('newStoreName')?.focus(), 150);
+        }
+
+        function addStoreFromModal() {
+            const name = document.getElementById('newStoreName').value.trim();
+            if (!name) {
+                showToast('الرجاء إدخال اسم المتجر', 'warning');
+                return;
+            }
+            if (stores.find(s => s.name === name)) {
+                showToast('يوجد متجر بهذا الاسم مسبقاً', 'warning');
+                return;
+            }
+            stores.push({ name, createdAt: Date.now() });
+            saveAll();
+            closeModal();
+            showToast(`تم إضافة متجر "${name}" بنجاح`, 'success');
+            renderDashboard();
+        }
+
+        // ==================== تعديل / حذف متجر ====================
+        function openEditStoreModal() {
+            if (!currentStore) return;
+            const html = `
+                <h3><i class="fas fa-pen-to-square"></i> تعديل اسم المتجر</h3>
+                <div class="form-group">
+                    <label>الاسم الحالي: <strong>${escapeHTML(currentStore)}</strong></label>
+                    <input type="text" id="editStoreName" value="${escapeHTML(currentStore)}">
                 </div>
-            </div>
-        `).join('');
+                <div class="btn-row">
+                    <button class="btn btn-outline btn-sm" onclick="closeModal()">إلغاء</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveEditStore()">حفظ التعديل</button>
+                </div>`;
+            showModal(html);
+            setTimeout(() => document.getElementById('editStoreName')?.focus(), 150);
+        }
 
-        // قائمة المتاجر
-        document.getElementById('storesGrid').innerHTML = db.stores.map((s, i) => {
-            const total = s.debts.reduce((a, b) => a + b.amount, 0);
-            return `
-                <div class="store-item" onclick="openStore(${i})">
-                    <div><strong>${s.name}</strong><br><small>${s.debts.length} معاملات</small></div>
-                    <div style="display:flex; align-items:center; gap:15px;">
-                        <b style="color:var(--danger)">${total.toFixed(2)}</b>
-                        <button class="no-print" onclick="deleteStore(${i}, event)" style="border:none; background:none; color:#cbd5e1; cursor:pointer;"><i class="fas fa-times-circle"></i></button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
+        function saveEditStore() {
+            const newName = document.getElementById('editStoreName').value.trim();
+            if (!newName) { showToast('الاسم لا يمكن أن يكون فارغاً', 'warning'); return; }
+            if (newName !== currentStore && stores.find(s => s.name === newName)) {
+                showToast('يوجد متجر بهذا الاسم مسبقاً', 'warning');
+                return;
+            }
+            // تحديث stores
+            const storeObj = stores.find(s => s.name === currentStore);
+            if (storeObj) storeObj.name = newName;
+            // تحديث debts
+            debts.forEach(d => { if (d.store === currentStore) d.store = newName; });
+            saveAll();
+            closeModal();
+            currentStore = newName;
+            document.getElementById('storeViewTitle').innerText = newName;
+            renderStoreDebts();
+            showToast('تم تعديل اسم المتجر بنجاح', 'success');
+        }
 
-    function renderStoreItems() {
-        const s = db.stores[activeStoreIndex];
-        const total = s.debts.reduce((a, b) => a + b.amount, 0);
-        document.getElementById('storeDebtsList').innerHTML = s.debts.map(d => `
-            <div class="item-row">
-                <div><strong>${d.desc}</strong><br><small>${d.date}</small></div>
-                <div style="display:flex; align-items:center; gap:15px;">
-                    <b>${d.amount.toFixed(2)}</b>
-                    <button class="no-print" onclick="deleteStoreDebt(${d.id})" style="border:none; background:none; color:var(--danger); cursor:pointer;"><i class="fas fa-trash"></i></button>
-                </div>
-            </div>
-        `).join('') + `<div style="text-align:left; padding-top:20px;"><strong>الإجمالي المتبقي للمحل: <span style="color:var(--danger); font-size:1.4rem;">${total.toFixed(2)} د.ل</span></strong></div>`;
-    }
+        function deleteCurrentStore() {
+            if (!currentStore) return;
+            if (!confirm(`هل أنت متأكد من حذف متجر "${currentStore}" وجميع ديونه نهائياً؟`)) return;
+            debts = debts.filter(d => d.store !== currentStore);
+            stores = stores.filter(s => s.name !== currentStore);
+            saveAll();
+            showToast(`تم حذف متجر "${currentStore}"`, 'info');
+            goToDashboard();
+        }
 
-    function resetAll() { if(confirm("سيتم حذف كل شيء! هل أنت متأكد؟")) { localStorage.clear(); location.reload(); } }
-    function exportData() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-        const dlAnchorElem = document.createElement('a');
-        dlAnchorElem.setAttribute("href", dataStr);
-        dlAnchorElem.setAttribute("download", "ديوني_نسخة_احتياطية.json");
-        dlAnchorElem.click();
-    }
+        // ==================== عرض ديون المتجر ====================
+        function renderStoreDebts() {
+            if (!currentStore) return;
+            const list = document.getElementById('storeDebtsList');
+            const totalEl = document.getElementById('storeViewTotal');
+            const storeDebts = debts.filter(d => d.store === currentStore);
+            let storeTotal = 0;
 
-    window.onload = render;
-</script>
+            storeDebts.sort((a, b) => new Date(b.date) - new Date(a.date));
 
+            if (storeDebts.length === 0) {
+                list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-receipt"></i><p>لا توجد معاملات لهذا المتجر بعد</p></div>`;
+            } else {
+                list.innerHTML = storeDebts.map(d => {
+                    storeTotal += d.remaining;
+                    const isPaid = d.remaining <= 0;
+                    return `
+                    <div class="debt-row ${isPaid ? 'paid-row' : ''}">
+                        <div class="debt-date">${d.date}</div>
+                        <div class="debt-desc">${escapeHTML(d.desc)} ${isPaid ? '<span style="color:var(--success);font-size:0.7rem;">(مُسدّد)</span>' : ''}</div>
+                        <div class="debt-remaining">${d.remaining.toFixed(2)} د.ل</div>
+                        <div class="debt-actions no-print">
+                            <button class="btn btn-xs btn-outline" onclick="openEditDebtModal(${d.id})" title="تعديل"><i class="fas fa-pen-to-square"></i></button>
+                            <button class="btn btn-xs btn-outline" onclick="addPayment(${d.id})" title="تسديد" style="color:var(--success);border-color:var(--success);"><i class="fas fa-money-bill"></i></button>
+                            <button class="btn btn-xs btn-danger" onclick="deleteDebt(${d.id})" title="حذف"><i class="fas fa-trash-can"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            totalEl.innerText = storeTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ==================== إضافة دين داخل المتجر ====================
+        function addDebtInline() {
+            if (!currentStore) return;
+            const desc = document.getElementById('inlineDebtDesc').value.trim();
+            const price = parseFloat(document.getElementById('inlineDebtPrice').value);
+            const date = document.getElementById('inlineDebtDate').value;
+
+            if (!desc || isNaN(price) || price <= 0 || !date) {
+                showToast('الرجاء تعبئة جميع الحقول بشكل صحيح', 'warning');
+                return;
+            }
+            debts.push({
+                id: Date.now(),
+                store: currentStore,
+                desc,
+                price,
+                date,
+                paid: 0,
+                remaining: price
+            });
+            saveAll();
+            document.getElementById('inlineDebtDesc').value = '';
+            document.getElementById('inlineDebtPrice').value = '';
+            document.getElementById('inlineDebtDate').valueAsDate = new Date();
+            renderStoreDebts();
+            showToast('تمت إضافة المعاملة بنجاح', 'success');
+            // تحقق من السقف
+            checkLimitWarning();
+        }
+
+        function checkLimitWarning() {
+            const grandTotal = debts.reduce((sum, d) => sum + d.remaining, 0);
+            if (grandTotal > debtLimit) {
+                showToast(`⚠️ تنبيه: تجاوزت سقف الدين المسموح (${debtLimit} د.ل)! الإجمالي: ${grandTotal.toFixed(2)} د.ل`,
+                    'warning');
+            }
+        }
+
+        // ==================== تسديد جزء من الدين ====================
+        function addPayment(id) {
+            const debt = debts.find(d => d.id === id);
+            if (!debt) return;
+            const amount = parseFloat(prompt(`المبلغ المدفوع للمعاملة "${debt.desc}"\nالمتبقي: ${debt.remaining.toFixed(2)} د.ل`));
+            if (isNaN(amount) || amount <= 0) return;
+            if (amount > debt.remaining) {
+                showToast('المبلغ المدفوع أكبر من المتبقي!', 'error');
+                return;
+            }
+            debt.paid += amount;
+            debt.remaining = Math.max(0, debt.price - debt.paid);
+            saveAll();
+            renderStoreDebts();
+            showToast(`تم تسديد ${amount.toFixed(2)} د.ل بنجاح`, 'success');
+        }
+
+        // ==================== تعديل دين (مودال) ====================
+        function openEditDebtModal(id) {
+            const debt = debts.find(d => d.id === id);
+            if (!debt) return;
+            const html = `
+                <h3><i class="fas fa-pen-to-square"></i> تعديل المعاملة</h3>
+                <div class="form-group"><label>التاريخ</label><input type="date" id="editDebtDate" value="${debt.date}"></div>
+                <div class="form-group"><label>البيان</label><input type="text" id="editDebtDesc" value="${escapeHTML(debt.desc)}"></div>
+                <div class="form-group"><label>المبلغ الأصلي (د.ل)</label><input type="number" id="editDebtPrice" value="${debt.price}" step="0.01"></div>
+                <div class="form-group"><label>المبلغ المدفوع (د.ل)</label><input type="number" id="editDebtPaid" value="${debt.paid}" step="0.01"></div>
+                <p style="font-size:0.8rem;color:var(--text-light);">المتبقي سيُحسب تلقائياً = المبلغ الأصلي - المدفوع</p>
+                <div class="btn-row">
+                    <button class="btn btn-outline btn-sm" onclick="closeModal()">إلغاء</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveEditDebt(${id})">حفظ التعديلات</button>
+                </div>`;
+            showModal(html);
+        }
+
+        function saveEditDebt(id) {
+            const debt = debts.find(d => d.id === id);
+            if (!debt) return;
+            const date = document.getElementById('editDebtDate').value;
+            const desc = document.getElementById('editDebtDesc').value.trim();
+            const price = parseFloat(document.getElementById('editDebtPrice').value);
+            const paid = parseFloat(document.getElementById('editDebtPaid').value);
+
+            if (!desc || isNaN(price) || price < 0 || isNaN(paid) || paid < 0 || !date) {
+                showToast('الرجاء تعبئة جميع الحقول بشكل صحيح', 'warning');
+                return;
+            }
+            if (paid > price) {
+                showToast('المبلغ المدفوع لا يمكن أن يتجاوز المبلغ الأصلي', 'error');
+                return;
+            }
+            debt.date = date;
+            debt.desc = desc;
+            debt.price = price;
+            debt.paid = paid;
+            debt.remaining = Math.max(0, price - paid);
+            saveAll();
+            closeModal();
+            renderStoreDebts();
+            showToast('تم تعديل المعاملة بنجاح', 'success');
+        }
+
+        // ==================== حذف دين ====================
+        function deleteDebt(id) {
+            const debt = debts.find(d => d.id === id);
+            if (!debt) return;
+            if (!confirm(`حذف المعاملة "${debt.desc}" بقيمة ${debt.price.toFixed(2)} د.ل نهائياً؟`)) return;
+            debts = debts.filter(d => d.id !== id);
+            // إن لم يعد للمتجر أي ديون، أبقِ المتجر موجوداً
+            saveAll();
+            renderStoreDebts();
+            showToast('تم حذف المعاملة', 'info');
+        }
+
+        // ==================== طباعة فاتورة المتجر ====================
+        function printStoreInvoice() {
+            if (!currentStore) return;
+            // إظهار قسم print-only
+            const printBanner = document.createElement('div');
+            printBanner.className = 'print-only';
+            printBanner.innerHTML =
+                `<h2 style="color:var(--primary);">كشف حساب - ${escapeHTML(currentStore)}</h2><p>منظومة ديوني - معاذ ابوصبيع</p><hr>`;
+            const storeView = document.getElementById('storeView');
+            storeView.insertBefore(printBanner, storeView.firstChild);
+
+            window.print();
+
+            // إزالة البانر بعد الطباعة
+            setTimeout(() => {
+                const banner = storeView.querySelector('.print-only');
+                if (banner) banner.remove();
+            }, 300);
+        }
+
+        // ==================== اختصار لوحة المفاتيح ====================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('modalOverlay').style.display === 'flex') {
+                    closeModal();
+                } else if (currentStore) {
+                    goToDashboard();
+                }
+            }
+            // Ctrl+F أو / للتركيز على البحث
+            if ((e.ctrlKey && e.key === 'f') || (e.key === '/' && !currentStore && document.activeElement ===
+                    document.body)) {
+                e.preventDefault();
+                document.getElementById('searchInput')?.focus();
+            }
+        });
+    </script>
 </body>
 </html>
