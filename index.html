@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة ديوني الاحترافية | معاذ ابوصبيع</title>
+    
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --limit-color: #ef4444;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        /* التبويبات */
+        .tabs { display: flex; background: var(--card); border-radius: 15px; padding: 5px; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .tab-btn { flex: 1; padding: 12px; border: none; background: none; cursor: pointer; border-radius: 10px; font-weight: 700; color: #64748b; }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        /* البطاقات */
+        .card { background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        
+        /* تنبيه سقف الدين */
+        .balance-card { text-align: center; border-top: 5px solid var(--primary); }
+        .balance-card.over-limit { border-top-color: var(--limit-color); animation: pulse 2s infinite; }
+        .balance-card.over-limit h1 { color: var(--limit-color); }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+        /* النماذج */
+        .grid-form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        input, select { padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; width: 100%; outline: none; }
+        .btn { padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-add { background: var(--primary); color: white; width: 100%; }
+
+        /* جدول الديون */
+        .debt-item { border-bottom: 1px solid #f1f5f9; padding: 15px 0; }
+        .debt-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .debt-details { font-size: 0.9rem; color: #64748b; margin-top: 5px; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+        .badge-to-me { background: #dcfce7; color: #166534; }
+        .badge-on-me { background: #fee2e2; color: #991b1b; }
+
+        /* سجل الدفعات */
+        .payments-log { background: #f8fafc; padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 0.85rem; }
+        .payment-entry { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+
+        /* الطباعة */
+        @media print {
+            .tabs, .grid-form, .btn-add, .no-print { display: none !important; }
+            body { background: white; }
+            .card { box-shadow: none; border: 1px solid #eee; }
+            .print-header { display: block !important; text-align: center; margin-bottom: 30px; }
+        }
+        .print-header { display: none; }
+
+        footer { text-align: center; padding: 30px; color: #64748b; }
+        .dev-badge { background: #1e293b; color: white; padding: 6px 15px; border-radius: 50px; font-weight: 700; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="print-header">
+        <h1 style="color: #2563eb;">كشف حساب ديون</h1>
+        <p>تم استخراجه بواسطة: منظومة معاذ ابوصبيع</p>
+        <hr>
+    </div>
+
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0; color: var(--primary);"><i class="fas fa-wallet"></i> ديونـي</h2>
+        <button class="btn" style="background: #e2e8f0;" onclick="window.print()"><i class="fas fa-print"></i> طباعة كشف</button>
+    </header>
+
+    <div class="tabs no-print">
+        <button class="tab-btn active" onclick="showTab('main', this)">الرئيسية</button>
+        <button class="tab-btn" onclick="showTab('settings', this)">الإعدادات</button>
+    </div>
+
+    <section id="mainSection">
+        <div id="balanceCard" class="card balance-card">
+            <p style="margin: 0; color: #64748b;">إجمالي المبالغ المطلوبة</p>
+            <h1 id="totalAmount">0.00</h1>
+            <span>دينار ليبي (د.ل)</span>
+            <div id="limitAlert" style="display: none; color: var(--danger); font-weight: 700; margin-top: 10px;">
+                ⚠️ تنبيه: تم تجاوز سقف الدين (500 د.ل)!
+            </div>
+        </div>
+
+        <div class="card no-print">
+            <h3 style="margin-top: 0;"><i class="fas fa-plus-circle"></i> إضافة معاملة</h3>
+            <div class="grid-form">
+                <input type="text" id="debtName" placeholder="الاسم / الغرض">
+                <input type="number" id="debtPrice" placeholder="المبلغ">
+                <select id="debtCategory">
+                    <option value="مواد غذائية">مواد غذائية</option>
+                    <option value="رصيد مكالمات">رصيد مكالمات</option>
+                    <option value="قرض مالي">قرض مالي</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+            </div>
+            <div class="grid-form">
+                <select id="debtType">
+                    <option value="to_me">دين لي (عند الغير)</option>
+                    <option value="on_me">دين عليّ (لغيري)</option>
+                </select>
+                <input type="date" id="debtDate">
+                <button class="btn btn-add" onclick="addNewDebt()">حفظ المعاملة</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-list"></i> سجل الديون الحالية</h3>
+            <div id="debtList">
+                </div>
+        </div>
+    </section>
+
+    <section id="settingsSection" style="display: none;">
+        <div class="card">
+            <h3>إعدادات المنظومة</h3>
+            <div style="margin-bottom: 20px;">
+                <label>تحديد سقف الدين للتنبيه (د.ل):</label>
+                <input type="number" id="limitSetting" value="500" onchange="updateLimit(this.value)">
+            </div>
+            <button class="btn btn-danger" style="background: #fee2e2; color: #991b1b; width: 100%;" onclick="clearData()">مسح كافة البيانات</button>
+        </div>
+    </section>
+
+    <footer>
+        تطوير وبرمجة <br><br>
+        <span class="dev-badge">معاذ ابوصبيع - Muadh Abu Sbi'</span>
+    </footer>
+</div>
+
+<script>
+    let debts = JSON.parse(localStorage.getItem('maath_fin_data')) || [];
+    let debtLimit = localStorage.getItem('maath_debt_limit') || 500;
+
+    window.onload = () => {
+        document.getElementById('debtDate').valueAsDate = new Date();
+        document.getElementById('limitSetting').value = debtLimit;
+        renderDebts();
+    };
+
+    function showTab(tab, btn) {
+        document.querySelectorAll('section').forEach(s => s.style.display = 'none');
+        document.getElementById(tab + 'Section').style.display = 'block';
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function addNewDebt() {
+        const name = document.getElementById('debtName').value;
+        const total = parseFloat(document.getElementById('debtPrice').value);
+        const category = document.getElementById('debtCategory').value;
+        const type = document.getElementById('debtType').value;
+        const date = document.getElementById('debtDate').value;
+
+        if (name && total) {
+            debts.push({
+                id: Date.now(),
+                name, total, category, type, date,
+                payments: [],
+                remaining: total
+            });
+            saveAndRender();
+            document.getElementById('debtName').value = '';
+            document.getElementById('debtPrice').value = '';
+        }
+    }
+
+    function addPartialPayment(id) {
+        const amount = parseFloat(prompt("أدخل قيمة الدفعة الجزئية بالدينار:"));
+        if (amount && !isNaN(amount)) {
+            const debt = debts.find(d => d.id === id);
+            if (amount <= debt.remaining) {
+                debt.payments.push({
+                    amount,
+                    date: new Date().toLocaleDateString('ar-LY')
+                });
+                debt.remaining -= amount;
+                saveAndRender();
+            } else {
+                alert("القيمة أكبر من المتبقي!");
+            }
+        }
+    }
+
+    function deleteDebt(id) {
+        if (confirm("هل تريد حذف هذا السجل نهائياً؟")) {
+            debts = debts.filter(d => d.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('maath_fin_data', JSON.stringify(debts));
+        renderDebts();
+    }
+
+    function renderDebts() {
+        const list = document.getElementById('debtList');
+        const totalDisp = document.getElementById('totalAmount');
+        const balanceCard = document.getElementById('balanceCard');
+        const limitAlert = document.getElementById('limitAlert');
+        
+        list.innerHTML = '';
+        let totalVal = 0;
+
+        debts.forEach(debt => {
+            if (debt.type === 'to_me') totalVal += debt.remaining;
+            
+            const paymentsHtml = debt.payments.map(p => `
+                <div class="payment-entry">
+                    <span>دفعة بتاريخ ${p.date}</span>
+                    <span style="color: var(--success);">+ ${p.amount} د.ل</span>
+                </div>
+            `).join('');
+
+            list.innerHTML += `
+                <div class="debt-item">
+                    <div class="debt-header">
+                        <div>
+                            <span class="badge ${debt.type === 'to_me' ? 'badge-to-me' : 'badge-on-me'}">
+                                ${debt.type === 'to_me' ? 'لي عند الغير' : 'عليّ لغيري'}
+                            </span>
+                            <strong style="display:block; margin-top:5px; font-size:1.1rem;">${debt.name}</strong>
+                            <div class="debt-details">التصنيف: ${debt.category} | التاريخ: ${debt.date}</div>
+                        </div>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 900; font-size: 1.2rem;">${debt.remaining.toFixed(2)} د.ل</div>
+                            <small style="text-decoration: line-through; opacity: 0.5;">الأصل: ${debt.total}</small>
+                        </div>
+                    </div>
+                    
+                    ${debt.payments.length > 0 ? `<div class="payments-log">${paymentsHtml}</div>` : ''}
+                    
+                    <div class="no-print" style="margin-top: 10px; display: flex; gap: 10px;">
+                        <button class="btn" style="background:#f1f5f9; font-size:0.8rem; padding:5px 10px;" onclick="addPartialPayment(${debt.id})">
+                            <i class="fas fa-money-bill-wave"></i> دفع جزئي
+                        </button>
+                        <button class="btn" style="background:#fff1f2; color:#be123c; font-size:0.8rem; padding:5px 10px;" onclick="deleteDebt(${debt.id})">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        totalDisp.innerText = totalVal.toLocaleString('en-US', {minimumFractionDigits: 2});
+        
+        // فحص سقف الدين
+        if (totalVal >= debtLimit) {
+            balanceCard.classList.add('over-limit');
+            limitAlert.style.display = 'block';
+        } else {
+            balanceCard.classList.remove('over-limit');
+            limitAlert.style.display = 'none';
+        }
+    }
+
+    function updateLimit(val) {
+        debtLimit = val;
+        localStorage.setItem('maath_debt_limit', val);
+        renderDebts();
+    }
+
+    function clearData() {
+        if (confirm("هل أنت متأكد؟ سيتم مسح كافة البيانات ولا يمكن استرجاعها.")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+  </html>
+  
